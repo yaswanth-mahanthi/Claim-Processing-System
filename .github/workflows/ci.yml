@@ -20,7 +20,9 @@ jobs:
           java-version: "17"
           cache: maven
       - name: Run Maven tests
-        run: ./mvnw -B test
+        run: |
+          chmod +x mvnw
+          ./mvnw -B test
 
   frontend:
     name: Frontend checks
