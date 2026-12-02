@@ -22,7 +22,7 @@ public class Notification {
     @Column
     private String message;
 
-    @Column
+    @Column(name = "created_at")
     private Date timestamp;
 
     // Constructors
@@ -67,4 +67,3 @@ public class Notification {
         this.timestamp = timestamp;
     }
 }
-

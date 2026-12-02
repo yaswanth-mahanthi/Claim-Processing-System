@@ -12,6 +12,8 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 import java.util.Date;
+import java.math.BigDecimal;
+import java.time.LocalDate;
 
 
 @Entity
@@ -22,7 +24,7 @@ public class Claim {
     private Long claimId;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "userId", referencedColumnName = "userId")
+    @JoinColumn(name = "user_id")
     private User user;
 
     @Column
@@ -30,6 +32,24 @@ public class Claim {
 
     @Column
     private Double claimAmount;
+
+    @Column(name = "claim_reference", unique = true, length = 20)
+    private String claimReference;
+
+    @Column(name = "policy_number", length = 40)
+    private String policyNumber;
+
+    @Column(name = "incident_date")
+    private LocalDate incidentDate;
+
+    @Column(name = "deductible_amount", precision = 12, scale = 2)
+    private BigDecimal deductibleAmount;
+
+    @Column(name = "coverage_limit", precision = 12, scale = 2)
+    private BigDecimal coverageLimit;
+
+    @Column(name = "approved_payout_amount", precision = 12, scale = 2)
+    private BigDecimal approvedPayoutAmount;
     
     @Column
     private String emailId;
@@ -37,8 +57,14 @@ public class Claim {
     @Column
     private String claimType;
 
+    @Column(length = 2000)
+    private String description;
+
     @Column
     private String claimStatus;
+
+    @Column(length = 2000)
+    private String reviewNote;
 
     @Column
     private Date lastUpdated;
@@ -87,12 +113,41 @@ public class Claim {
         this.claimAmount = claimAmount;
     }
 
+    public String getClaimReference() { return claimReference; }
+    public void setClaimReference(String claimReference) { this.claimReference = claimReference; }
+    public String getPolicyNumber() { return policyNumber; }
+    public void setPolicyNumber(String policyNumber) { this.policyNumber = policyNumber; }
+    public LocalDate getIncidentDate() { return incidentDate; }
+    public void setIncidentDate(LocalDate incidentDate) { this.incidentDate = incidentDate; }
+    public BigDecimal getDeductibleAmount() { return deductibleAmount; }
+    public void setDeductibleAmount(BigDecimal deductibleAmount) { this.deductibleAmount = deductibleAmount; }
+    public BigDecimal getCoverageLimit() { return coverageLimit; }
+    public void setCoverageLimit(BigDecimal coverageLimit) { this.coverageLimit = coverageLimit; }
+    public BigDecimal getApprovedPayoutAmount() { return approvedPayoutAmount; }
+    public void setApprovedPayoutAmount(BigDecimal approvedPayoutAmount) { this.approvedPayoutAmount = approvedPayoutAmount; }
+
     public String getClaimType() {
         return claimType;
     }
 
     public void setClaimType(String claimType) {
         this.claimType = claimType;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public String getReviewNote() {
+        return reviewNote;
+    }
+
+    public void setReviewNote(String reviewNote) {
+        this.reviewNote = reviewNote;
     }
 
     public String getClaimStatus() {

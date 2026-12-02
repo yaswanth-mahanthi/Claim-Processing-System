@@ -2,7 +2,10 @@ package com.yaswanth.claimflow.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import jakarta.servlet.DispatcherType;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -12,36 +15,34 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import com.yaswanth.claimflow.filter.JwtAuthenticationFilter;
 
-/**
- * Security configuration class that enables web security and configures HTTP security rules.
- */
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 public class SecurityConfig {
 
-    /**
-     * Configures the security filter chain that applies to all HTTP requests.
-     * @param http HttpSecurity object provided by Spring Security to configure web based security.
-     * @return the built SecurityFilterChain which holds the configuration of how security is managed.
-     * @throws Exception if an error occurs during the configuration
-     */
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain filterChain(HttpSecurity http, JwtAuthenticationFilter jwtFilter) throws Exception {
         http
             .csrf(csrf -> csrf.disable())
+            .cors(cors -> {})
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(authorize -> authorize
+                .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers(
                     "/users/login",
                     "/users/register",
+                    "/actuator/health",
+                    "/actuator/health/**",
                     "/swagger-ui/**",
                     "/swagger-ui.html",
                     "/v3/api-docs/**"
                 ).permitAll()
+                .requestMatchers(HttpMethod.POST, "/claims/*/review").hasAnyRole("ADJUSTER", "ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/claims/**").hasAnyRole("ADJUSTER", "ADMIN")
                 .anyRequest().authenticated())
-            .addFilterBefore(new JwtAuthenticationFilter(), UsernamePasswordAuthenticationFilter.class);
+            .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
 
-        return http.build();  // Build and return the configured HttpSecurity instance.
+        return http.build();
     }
 
     @Bean

@@ -4,6 +4,8 @@ target/
 *.iml
 *.log
 .env
+node_modules/
+react-frontend/dist/
 !.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
